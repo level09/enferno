@@ -2,12 +2,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from conftest import PASSWORD
-from flask import session
+from flask import request, session
 from flask_security import current_user
 
 from enferno.extensions import db
 from enferno.public.views import oauth_logged_in
-from enferno.user.models import OAuth, User
+from enferno.user.models import OAuth, Role, User
 
 GOOGLE = SimpleNamespace(name="google")
 TOKEN = {"access_token": "token"}
@@ -75,12 +75,37 @@ def test_login_rotates_session_id(app, make_user):
     assert attacker.get("/dashboard/").status_code == 302
 
 
-def test_empty_roles_revokes_admin(app, admin_client):
+def test_empty_roles_revokes_admin(app, admin_client, login):
+    with app.app_context():
+        role_id = db.session.execute(db.select(Role.id)).scalar_one()
+    item = {"email": "other@example.com", "password": PASSWORD, "active": True}
+    item["roles"] = [{"id": role_id}]
+    assert admin_client.post("/api/user/", json={"item": item}).status_code == 200
+    other = login("other@example.com")
+    assert other.get("/api/users").status_code == 200
+    with app.app_context():
+        stmt = db.select(User.id).filter_by(email="other@example.com")
+        other_id = db.session.execute(stmt).scalar_one()
+    response = admin_client.post(f"/api/user/{other_id}", json={"item": {"roles": []}})
+    assert response.status_code == 200
+    assert other.get("/api/users").status_code == 403
+
+
+def test_admin_cannot_remove_themselves(app, admin_client):
     with app.app_context():
         admin_id = db.session.execute(db.select(User.id)).scalar_one()
-    response = admin_client.post(f"/api/user/{admin_id}", json={"item": {"roles": []}})
-    assert response.status_code == 200
-    assert admin_client.get("/api/users").status_code == 403
+    url = f"/api/user/{admin_id}"
+    assert admin_client.post(url, json={"item": {"roles": []}}).status_code == 400
+    assert admin_client.post(url, json={"item": {"active": False}}).status_code == 400
+    assert admin_client.delete(url).status_code == 400
+    assert admin_client.get("/api/users").status_code == 200
+
+
+def test_forwarded_ip_headers_are_ignored_without_a_trusted_proxy(app):
+    spoof = {"X-Forwarded-For": "203.0.113.9", "CF-Connecting-IP": "203.0.113.9"}
+    with app.test_client() as client:
+        client.get("/", headers=spoof)
+        assert request.remote_addr == "127.0.0.1"
 
 
 def test_single_session_signs_out_previous_session(app, make_user, login):

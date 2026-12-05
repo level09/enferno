@@ -7,6 +7,7 @@ from flask_dance.contrib.github import make_github_blueprint
 from flask_dance.contrib.google import make_google_blueprint
 from flask_security import Security, SQLAlchemyUserDatastore, current_user
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 import enferno.commands as commands
 from enferno.extensions import (
@@ -30,6 +31,9 @@ from enferno.user.views import bp_user
 def create_app(config_object=Config):
     app = Flask(__name__)
     app.config.from_object(config_object)
+    if proxies := app.config["TRUSTED_PROXIES"]:
+        # Only this many proxies may set the client address; clients cannot
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxies)
 
     register_blueprints(app)
     register_extensions(app)

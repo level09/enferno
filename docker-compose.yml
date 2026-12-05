@@ -45,6 +45,7 @@ services:
     environment:
       - FLASK_APP=run.py
       - FLASK_DEBUG=0
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-1}
       - SQLALCHEMY_DATABASE_URI=postgresql://enferno:${DB_PASSWORD:?run ./setup.sh or set DB_PASSWORD in .env}@postgres/enferno
       - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD:?run ./setup.sh or set REDIS_PASSWORD in .env}@redis:6379/2
       - CELERY_RESULT_BACKEND=redis://:${REDIS_PASSWORD:?run ./setup.sh or set REDIS_PASSWORD in .env}@redis:6379/3

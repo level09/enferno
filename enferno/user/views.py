@@ -94,6 +94,10 @@ def api_user_update(id):
     # Store old user data for activity log
     old_user_data = user.to_dict()
     user.from_dict(user_data)
+    # Another admin can still do this, so one admin always remains
+    if user.id == current_user.id and not (user.active and user.has_role("admin")):
+        db.session.rollback()
+        return {"message": "You cannot deactivate or demote your own account"}, 400
     # Activity.register commits the change and its audit entry together
     Activity.register(
         current_user.id, "User Update", {"old": old_user_data, "new": user.to_dict()}
@@ -104,6 +108,8 @@ def api_user_update(id):
 @bp_user.route("/api/user/<int:id>", methods=["DELETE"])
 def api_user_delete(id):
     user = db.get_or_404(User, id)
+    if user.id == current_user.id:
+        return {"message": "You cannot delete your own account"}, 400
     # Store user data for activity log before deletion
     user_data = user.to_dict()
     db.session.delete(user)

@@ -20,28 +20,6 @@ from enferno.user.models import OAuth, User
 public = Blueprint("public", __name__, static_folder="../static")
 
 
-def get_real_ip():
-    """Get real IP address with Cloudflare and proxy support."""
-    # First check for Cloudflare
-    cf_connecting_ip = request.headers.get("CF-Connecting-IP")
-    if cf_connecting_ip:
-        return cf_connecting_ip
-
-    # Then check X-Forwarded-For
-    x_forwarded_for = request.headers.get("X-Forwarded-For")
-    if x_forwarded_for:
-        # Get the first IP in the list
-        return x_forwarded_for.split(",")[0].strip()
-
-    # Then check X-Real-IP
-    x_real_ip = request.headers.get("X-Real-IP")
-    if x_real_ip:
-        return x_real_ip
-
-    # Finally fall back to remote_addr
-    return request.remote_addr
-
-
 def update_user_login_info(user, ip_address):
     """Update user login tracking information."""
     now = datetime.datetime.now()
@@ -168,7 +146,7 @@ def oauth_logged_in(blueprint, token):
             return False
 
         user_id = provider_data["id"]
-        real_ip = get_real_ip()
+        real_ip = request.remote_addr
 
         oauth = OAuth.query.filter_by(
             provider=blueprint.name, provider_user_id=user_id

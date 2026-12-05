@@ -108,6 +108,9 @@ class Config:
     )
     SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "Lax")
 
+    # Reverse proxies in front of the app whose X-Forwarded-For is trusted
+    TRUSTED_PROXIES = int(os.environ.get("TRUSTED_PROXIES", 0))
+
     # Session management
     DISABLE_MULTIPLE_SESSIONS = (
         os.environ.get("DISABLE_MULTIPLE_SESSIONS", "False").lower() == "true"
