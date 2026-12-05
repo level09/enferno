@@ -1,5 +1,18 @@
 # Changelog
 
+## v15.0.1 (2026-12-05)
+
+### Upgrade notes for existing apps
+- Behind a reverse proxy, set `TRUSTED_PROXIES` to the number of proxies in front of the app (nginx is 1, a CDN in front of nginx makes 2). Without it, logged IP addresses are the proxy's. Docker Compose sets 1.
+- An admin can no longer delete, deactivate or remove the admin role from their own account. Another admin can.
+
+### Security
+- Flask-Security-Too 5.9.4, which fixes GHSA-xmfm-chhh-ch9j (missing identity binding in two-factor setup and WebAuthn registration) and GHSA-9cff-vx96-fwpv (identity binding in WebAuthn two-factor).
+- OAuth logins no longer take the client IP from `CF-Connecting-IP`, `X-Forwarded-For` or `X-Real-IP` headers that any client could send. Forwarded addresses are read only through the proxies counted in `TRUSTED_PROXIES`, for every login method.
+
+### Fixed
+- An admin could delete or lock out their own account, leaving an app with no admin.
+
 ## v15.0.0 (2026-11-22)
 
 ### Upgrade notes for existing apps

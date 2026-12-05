@@ -615,7 +615,7 @@ wheels = [
 
 [[package]]
 name = "enferno"
-version = "15.0.0"
+version = "15.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "babel" },
@@ -852,7 +852,7 @@ sdist = { url = "https://files.pythonhosted.org/packages/14/c7/2531aca6ab7baa377
 
 [[package]]
 name = "flask-security-too"
-version = "5.9.2"
+version = "5.9.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "email-validator" },
@@ -864,9 +864,9 @@ dependencies = [
     { name = "markupsafe" },
     { name = "wtforms" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/20/c8/86f0301830604a80e95dff7cc26c8ec3e5ed91ca4d448be654ed095ac58b/flask_security_too-5.9.2.tar.gz", hash = "sha256:614ed26d2d417d19e0831afb9ac242f2d93d35c157e64aad3d0091e309c507fb", size = 790745, upload-time = "2026-10-21T16:04:39.195Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8a/9f/4cbf16d6b84ab7b4b57bf6787ff45ee2bd1f4e1d55a234b74906d96cceb9/flask_security_too-5.9.4.tar.gz", hash = "sha256:8acd654a0faa1bcc067f13b170f09576034c71490168a875557c747cd0f84070", size = 803945, upload-time = "2026-12-04T20:10:29.028Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e7/3f/90dec3ec6d3bd0416322de3d9cffe514a1f2e43061d3c00941b2b8d54b81/flask_security_too-5.9.2-py3-none-any.whl", hash = "sha256:98f5e676767735dd2ff48afa92bcc9916778306b103999f8f4538a36b096f111", size = 515237, upload-time = "2026-10-21T16:04:37.534Z" },
+    { url = "https://files.pythonhosted.org/packages/92/17/f04f6658923220e5b81750238fd2235ceba53e7ed6ed32c26d8fccd6057b/flask_security_too-5.9.4-py3-none-any.whl", hash = "sha256:4a1f9c439211691e362bd167ee8578f8c7cd0e456c11ac941fd0915c8b2bcdf2", size = 516409, upload-time = "2026-12-04T20:10:26.978Z" },
 ]
 
 [[package]]
