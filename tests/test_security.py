@@ -7,7 +7,7 @@ from flask_security import current_user
 
 from enferno.extensions import db
 from enferno.public.views import oauth_logged_in
-from enferno.user.models import OAuth, Role, User
+from enferno.user.models import Activity, OAuth, Role, User
 
 GOOGLE = SimpleNamespace(name="google")
 TOKEN = {"access_token": "token"}
@@ -59,6 +59,27 @@ def test_oauth_login_requires_enrolled_2fa(app, make_user):
     assert response.location.startswith("/tf-validate")
     assert not authenticated
     assert "_user_id" not in state and state["tf_user_id"]
+
+
+def test_oauth_refuses_a_deactivated_account(app, make_user):
+    make_user("user@example.com")
+    with app.app_context():
+        user = db.session.execute(db.select(User)).scalar_one()
+        user.active = False
+        db.session.add(
+            OAuth(
+                provider="google", provider_user_id="google-1", token=TOKEN, user=user
+            )
+        )
+        db.session.commit()
+
+    response, authenticated, state = _oauth_callback(app)
+    assert response.location == "/login"
+    assert not authenticated
+    assert "_user_id" not in state and "tf_user_id" not in state
+    with app.app_context():
+        assert db.session.execute(db.select(User.login_count)).scalar() is None
+        assert db.session.execute(db.select(Activity)).first() is None
 
 
 def test_login_rotates_session_id(app, make_user):

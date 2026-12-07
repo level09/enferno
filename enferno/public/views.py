@@ -153,6 +153,9 @@ def oauth_logged_in(blueprint, token):
         ).one_or_none()
         if oauth:
             user = oauth.user
+            if not user.active:
+                flash("Your account has been deactivated.", category="error")
+                return redirect(url_for("security.login"))
             update_login_info = True
         else:
             # Email ownership at an IdP does not prove ownership of a local
