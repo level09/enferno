@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.0.2 (2026-12-07)
+
+### Security
+- OAuth login now refuses deactivated accounts, as password login already did. Before, a deactivated user with a linked Google or GitHub identity could complete the OAuth flow, which recorded a login and created a session (GHSA-438g-w79m-x87w).
+
 ## v15.0.1 (2026-12-05)
 
 ### Upgrade notes for existing apps

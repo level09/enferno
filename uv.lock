@@ -615,7 +615,7 @@ wheels = [
 
 [[package]]
 name = "enferno"
-version = "15.0.1"
+version = "15.0.2"
 source = { editable = "." }
 dependencies = [
     { name = "babel" },
