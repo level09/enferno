@@ -16,6 +16,9 @@ MEMBER_ENDPOINTS = {
     "portal.sessions",
     "portal.api_sessions",
     "portal.sign_out_other_sessions",
+    "portal.api_oauth_accounts",
+    "portal.connect_oauth_account",
+    "portal.disconnect_oauth_account",
 }
 
 

@@ -1,9 +1,10 @@
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
 from conftest import PASSWORD
 from flask import request, session
-from flask_security import current_user
+from flask_security import current_user, login_user
 
 from enferno.extensions import db
 from enferno.public.views import oauth_logged_in
@@ -139,3 +140,65 @@ def test_single_session_signs_out_previous_session(app, make_user, login):
         app.config["DISABLE_MULTIPLE_SESSIONS"] = False
     assert first.get("/dashboard/").status_code == 302
     assert second.get("/dashboard/").status_code == 200
+
+
+def _connect_callback(app, email, provider_user_id="google-1"):
+    with app.app_context():
+        user = db.session.execute(db.select(User).filter_by(email=email)).scalar_one()
+    data = {"id": provider_user_id, "email": None, "email_verified": False}
+    with (
+        app.test_request_context("/login/google/authorized"),
+        patch("enferno.public.views.get_oauth_user_data", return_value=data),
+    ):
+        login_user(user)
+        session["oauth_connect"] = "google"
+        return oauth_logged_in(GOOGLE, TOKEN)
+
+
+def test_connect_links_the_provider_to_the_signed_in_user(app, make_user):
+    make_user("user@example.com")
+
+    response = _connect_callback(app, "user@example.com")
+
+    assert response.location == "/sessions/"
+    with app.app_context():
+        oauth = db.session.execute(db.select(OAuth)).scalar_one()
+        assert (oauth.provider_user_id, oauth.user.email) == (
+            "google-1",
+            "user@example.com",
+        )
+
+
+def test_connect_refuses_a_provider_account_linked_to_someone_else(app, make_user):
+    make_user("owner@example.com")
+    make_user("user@example.com")
+    with app.app_context():
+        owner = db.session.execute(db.select(User).filter_by(id=1)).scalar_one()
+        db.session.add(
+            OAuth(provider="google", provider_user_id="google-1", token={}, user=owner)
+        )
+        db.session.commit()
+
+    _connect_callback(app, "user@example.com")
+
+    with app.app_context():
+        assert db.session.execute(db.select(OAuth.user_id)).scalars().all() == [1]
+
+
+@pytest.mark.parametrize("password_set", [False, True])
+def test_disconnect_keeps_a_way_to_sign_in(app, make_user, login, password_set):
+    client = login(make_user("user@example.com"))
+    with app.app_context():
+        user = db.session.execute(db.select(User)).scalar_one()
+        user.password_set = password_set
+        db.session.add(
+            OAuth(provider="google", provider_user_id="google-1", token={}, user=user)
+        )
+        db.session.commit()
+
+    response = client.delete("/api/oauth-accounts/google")
+
+    assert response.status_code == (200 if password_set else 400)
+    with app.app_context():
+        linked = db.session.execute(db.select(db.func.count(OAuth.id))).scalar()
+        assert linked == (0 if password_set else 1)

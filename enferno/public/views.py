@@ -7,6 +7,7 @@ from flask import (
     redirect,
     request,
     send_from_directory,
+    session,
     url_for,
 )
 from flask.templating import render_template
@@ -15,7 +16,8 @@ from flask_security import current_user, login_user, logout_user
 from oauthlib.oauth2.rfc6749.errors import OAuth2Error
 
 from enferno.extensions import db
-from enferno.user.models import OAuth, User
+from enferno.portal.views import OAUTH_PROVIDERS
+from enferno.user.models import Activity, OAuth, User
 
 public = Blueprint("public", __name__, static_folder="../static")
 
@@ -115,6 +117,7 @@ def before_oauth_login():
     if (
         request.endpoint in ["google.login", "github.login"]
         and current_user.is_authenticated
+        and session.get("oauth_connect") != request.blueprint
     ):
         flash("Please sign out before proceeding.", category="warning")
         return redirect(url_for("portal.dashboard"))
@@ -122,6 +125,31 @@ def before_oauth_login():
 
 # Register the check for all OAuth routes
 public.before_app_request(before_oauth_login)
+
+
+def connect_provider(provider, provider_user_id, token):
+    """Link a provider account to the signed-in user, who just proved both."""
+    oauth = OAuth.query.filter_by(
+        provider=provider, provider_user_id=provider_user_id
+    ).one_or_none()
+    title = OAUTH_PROVIDERS[provider]
+    if oauth and oauth.user_id != current_user.id:
+        flash(f"This {title} account is connected to another user.", "error")
+    elif oauth:
+        flash(f"{title} is already connected.", "info")
+    else:
+        db.session.add(
+            OAuth(
+                provider=provider,
+                provider_user_id=provider_user_id,
+                token=token,
+                user_id=current_user.id,
+            )
+        )
+        # Activity.register commits the link and its audit entry together
+        Activity.register(current_user.id, "OAuth Connected", {"provider": provider})
+        flash(f"{title} connected.", "success")
+    return redirect(url_for("portal.sessions"))
 
 
 @oauth_authorized.connect
@@ -136,6 +164,14 @@ def oauth_logged_in(blueprint, token):
     try:
         # Get user info from provider
         provider_data = get_oauth_user_data(blueprint)
+        # Started from the account page by a signed-in user, who needs no email match.
+        if (
+            session.pop("oauth_connect", None) == blueprint.name
+            and current_user.is_authenticated
+            and provider_data
+            and provider_data.get("id")
+        ):
+            return connect_provider(blueprint.name, provider_data["id"], token)
         if (
             not provider_data
             or not provider_data.get("id")
@@ -162,8 +198,9 @@ def oauth_logged_in(blueprint, token):
             # account an attacker may have pre-registered with that address.
             if User.query.filter_by(email=provider_data["email"]).first():
                 flash(
-                    "An account with this email already exists. "
-                    "Sign in with your password instead.",
+                    "An account with this email already exists. Sign in the way "
+                    f"you did before, then connect {OAUTH_PROVIDERS[blueprint.name]} "
+                    "under Sessions.",
                     category="error",
                 )
                 return redirect(url_for("security.login"))

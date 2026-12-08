@@ -1,8 +1,8 @@
 {% extends 'layout.html' %}
 {% block layout_classes %} align-center {% endblock %}
 {% block content %}
-
-    <v-card class="ma-2 mt-12 w-100" max-width="900">
+<div class="w-100 mt-12 d-flex flex-column align-center">
+    <v-card class="ma-2 w-100" max-width="900">
         <v-toolbar>
             <v-toolbar-title>Sessions</v-toolbar-title>
             <template v-slot:append>
@@ -29,6 +29,26 @@
         </v-card-text>
     </v-card>
 
+    <v-card v-if="providers.length" class="ma-2 w-100" max-width="900">
+        <v-toolbar>
+            <v-toolbar-title>Connected accounts</v-toolbar-title>
+        </v-toolbar>
+        <v-card-text>
+            <p class="text-body-medium mb-4">Sign in with Google or GitHub instead of your password.</p>
+            <v-list>
+                <v-list-item v-for="p in providers" :key="p.name" :prepend-icon="`ti-brand-${p.name}`"
+                             :title="p.title" :subtitle="p.connected ? 'Connected' : 'Not connected'">
+                    <template v-slot:append>
+                        <v-btn v-if="p.connected" variant="tonal" size="small" color="error"
+                               @click="disconnect(p)">Disconnect</v-btn>
+                        <v-btn v-else variant="tonal" size="small" color="primary"
+                               @click="connect(p)">Connect</v-btn>
+                    </template>
+                </v-list-item>
+            </v-list>
+        </v-card-text>
+    </v-card>
+</div>
 {% endblock %}
 {% block js %}
     <script>
@@ -40,10 +60,11 @@
             mixins: [layoutMixin],
             delimiters: config.delimiters,
             data() {
-                return {sessions: [], loading: true, signingOut: false};
+                return {sessions: [], loading: true, signingOut: false, providers: []};
             },
             mounted() {
                 this.load();
+                this.loadProviders();
             },
             methods: {
                 // Werkzeug no longer parses user agents, so read the raw string
@@ -62,6 +83,29 @@
                         this.notify(err.response?.data?.message || 'Failed to load sessions');
                     } finally {
                         this.loading = false;
+                    }
+                },
+                async loadProviders() {
+                    try {
+                        this.providers = (await axios.get('/api/oauth-accounts')).data.items;
+                    } catch (err) {
+                        this.notify(err.response?.data?.message || 'Failed to load connected accounts');
+                    }
+                },
+                async connect(provider) {
+                    try {
+                        window.location = (await axios.post(`/api/oauth-accounts/${provider.name}/connect`)).data.url;
+                    } catch (err) {
+                        this.notify(err.response?.data?.message || 'Connect failed');
+                    }
+                },
+                async disconnect(provider) {
+                    if (!await this.confirmAction(`Disconnect ${provider.title}? You will no longer be able to sign in with it.`)) return;
+                    try {
+                        this.notify((await axios.delete(`/api/oauth-accounts/${provider.name}`)).data.message);
+                        this.loadProviders();
+                    } catch (err) {
+                        this.notify(err.response?.data?.message || 'Disconnect failed');
                     }
                 },
                 async signOutOthers() {
