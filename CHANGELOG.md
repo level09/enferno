@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.1.0 (2026-12-08)
+
+### Added
+- Signed-in users can connect and disconnect Google and GitHub under **Connected accounts** on `/sessions/`. This is the way to add OAuth to an existing account, since OAuth sign-in never links to an account by email. Disconnecting is refused when it would leave the user without a password or another provider.
+
 ## v15.0.2 (2026-12-07)
 
 ### Security

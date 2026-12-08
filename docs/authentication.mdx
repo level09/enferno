@@ -60,6 +60,8 @@ Register these callback URLs with each provider:
 
 Google requests the profile and email scopes, GitHub `user:email`. For local testing over plain HTTP, set `OAUTHLIB_INSECURE_TRANSPORT=1`.
 
+A first OAuth sign-in creates a new account. OAuth never signs in to an account that already exists under the same email, because a provider confirming an address does not prove who created the local account. Those users sign in the way they did before and connect Google or GitHub under **Connected accounts** on `/sessions/`. They can disconnect a provider there too, as long as a password or another provider remains. Deactivated accounts cannot sign in through OAuth.
+
 ## Protecting Routes
 
 Protect a whole blueprint in `before_request` instead of decorating each route:

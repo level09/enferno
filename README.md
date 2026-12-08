@@ -73,7 +73,7 @@ The app tests run on in-memory SQLite in about two seconds; the `setup.sh` tests
 ## What's in the box
 
 - **Frontend**: Vue 3, Vuetify 4 and axios, vendored and pinned by `vendor.sh`. No build step
-- **Auth**: login, registration, password recovery, TOTP 2FA, passkeys (WebAuthn), recovery codes, Google and GitHub OAuth
+- **Auth**: login, registration, password recovery, TOTP 2FA, passkeys (WebAuthn), recovery codes, Google and GitHub OAuth with connected accounts
 - **Admin**: users, roles, email invites, and an audit log with before/after diffs and logins
 - **Sessions**: users see their signed-in devices and sign out the others
 - **Database**: SQLAlchemy 2 with Alembic migrations. SQLite by default, PostgreSQL when you want it

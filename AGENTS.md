@@ -65,6 +65,7 @@ docker compose up --build              # Postgres, Redis, Celery, nginx (needs D
 | `POST /api/user/<id>`, `/api/role/<id>` | Admin, update |
 | `DELETE /api/user/<id>`, `/api/role/<id>` | Admin |
 | `GET /api/sessions`, `POST /api/sessions/sign-out-others` | Logged in, own sessions |
+| `GET /api/oauth-accounts`, `POST /api/oauth-accounts/<provider>/connect`, `DELETE /api/oauth-accounts/<provider>` | Logged in, own linked Google/GitHub accounts |
 | `/login`, `/register`, `/tf-setup`, `/change`, `POST /logout` | Flask-Security |
 
 Lists return `{"items": [...], "total": n, "perPage": n}`. Create and update take `{"item": {...}}`. Errors under `/api/` return `{"message": ...}` JSON.
