@@ -40,3 +40,15 @@ def test_mcp_without_extra_explains_how_to_install(app, monkeypatch):
     result = app.test_cli_runner().invoke(args=["mcp"])
     assert result.exit_code == 1
     assert "uv sync --extra dev --extra mcp" in result.output
+
+
+def test_create_hides_and_confirms_password(app):
+    result = app.test_cli_runner().invoke(
+        args=["create", "-e", "new@example.com"], input="s3cret-pass\ns3cret-pass\n"
+    )
+    assert result.exit_code == 0, result.output
+    assert "s3cret-pass" not in result.output
+    with app.app_context():
+        assert db.session.execute(
+            db.select(User).filter_by(email="new@example.com")
+        ).scalar()

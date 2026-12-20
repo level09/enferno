@@ -96,7 +96,9 @@ def install(email, password):
 
 @click.command()
 @click.option("-e", "--email", prompt=True, default=None)
-@click.option("-p", "--password", prompt=True, default=None)
+@click.option(
+    "-p", "--password", prompt=True, hide_input=True, confirmation_prompt=True
+)
 @with_appcontext
 def create(email, password):
     """Creates a user using an email."""
