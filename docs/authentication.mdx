@@ -86,9 +86,9 @@ For a single route, `@roles_accepted("editor", "admin")` allows any of the liste
 
 ```bash
 uv run flask install                            # Create the first admin
-uv run flask create -e <email> -p <password>    # Create a user
+uv run flask create -e <email>                  # Create a user (prompts for a password)
 uv run flask add-role -e <email> -r <role>      # Grant a role
-uv run flask reset -e <email> -p <password>     # Reset a password
+uv run flask reset -e <email>                   # Reset a password (prompts for it)
 ```
 
 Admins can also manage users and roles at `/users/` and `/roles/`. Every change, login and logout is recorded in the activity log at `/activities/`, and updates show which fields changed.
