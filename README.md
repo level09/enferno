@@ -119,7 +119,7 @@ Full guides: [docs.enferno.io](https://docs.enferno.io)
 ## Related
 
 - **[ReadyKit](https://readykit.dev)** adds Stripe, workspaces and teams on top of Enferno.
-- **[STK](https://stk.dev)** is the same philosophy on Quart (async Flask) with native WebSockets.
+- **[STK](https://stkit.dev)** is the same philosophy on Quart (async Flask) with native WebSockets.
 
 ## License
 
