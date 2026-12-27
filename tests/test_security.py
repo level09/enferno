@@ -62,6 +62,13 @@ def test_oauth_login_requires_enrolled_2fa(app, make_user):
     assert "_user_id" not in state and state["tf_user_id"]
 
 
+def test_2fa_setup_shows_a_qr_code(make_user, login):
+    client = login(make_user("user@example.com"))
+    page = client.post("/tf-setup", data={"setup": "authenticator"})
+    assert page.status_code == 200
+    assert 'src="data:image/svg+xml;base64,' in page.get_data(as_text=True)
+
+
 def test_oauth_refuses_a_deactivated_account(app, make_user):
     make_user("user@example.com")
     with app.app_context():
