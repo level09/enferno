@@ -1,5 +1,18 @@
 # Changelog
 
+## v15.1.1 (2026-12-28)
+
+### Upgrade notes for existing apps
+- Enferno no longer installs Pillow or orjson. An app that imports either one adds it to its own dependencies.
+
+### Security
+- The vendored axios is 1.23.0, which includes the fix for GHSA-26pv-57r2-4g6r.
+- Pillow is removed. Enferno never used it, and GHSA-rr9w-vmjp-9cg9 has no fixed release.
+
+### Fixed
+- An admin can delete a user who has signed in. Before, the request failed with a server error because the user's session records still pointed at them.
+- `flask create` hides the password while you type it.
+
 ## v15.1.0 (2026-12-08)
 
 ### Added
