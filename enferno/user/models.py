@@ -245,7 +245,10 @@ class Session(db.Model, BaseMixin):
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    user = db.relationship("User", backref=db.backref("sessions", lazy=True))
+    user = db.relationship(
+        "User",
+        backref=db.backref("sessions", cascade="all, delete-orphan", lazy=True),
+    )
 
     session_token = db.Column(db.String(255), unique=True, nullable=False)
     last_active = db.Column(db.DateTime, default=datetime.now)
