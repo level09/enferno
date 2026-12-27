@@ -5,7 +5,7 @@ from flask import render_template, session
 from sqlalchemy.exc import IntegrityError
 
 from enferno.extensions import db, mail
-from enferno.user.models import Activity, Role, User
+from enferno.user.models import Activity, Role, Session, User
 
 # Every route is protected unless listed here. A new blueprint or route is
 # tested automatically; making one public is an explicit, reviewable edit.
@@ -117,6 +117,21 @@ def test_admin_user_crud_is_audited(app, admin_client):
     log = admin_client.get("/api/activities").json
     assert log["total"] == 4
     assert {entry["user"] for entry in log["items"]} == {"admin@example.com"}
+
+
+def test_admin_deletes_a_user_who_has_signed_in(app, admin_client, make_user, login):
+    member = login(make_user("member@example.com"))
+    with app.app_context():
+        stmt = db.select(User.id).filter_by(email="member@example.com")
+        user_id = db.session.execute(stmt).scalar_one()
+
+    assert admin_client.delete(f"/api/user/{user_id}").status_code == 200
+
+    assert member.get("/dashboard/").status_code == 302
+    with app.app_context():
+        assert db.session.get(User, user_id) is None
+        owners = db.session.execute(db.select(Session.user_id)).scalars().all()
+        assert owners and user_id not in owners  # the admin's own session stays
 
 
 def test_admin_api_enforces_csrf_token(app, admin_client):
