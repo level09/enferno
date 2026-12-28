@@ -1,9 +1,14 @@
-# Enferno 🔥
+<a href="https://enferno.io">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/dark.svg">
+    <img src="docs/logo/light.svg" alt="Enferno" width="260">
+  </picture>
+</a>
 
 [![Checks](https://github.com/level09/enferno/actions/workflows/checks.yml/badge.svg)](https://github.com/level09/enferno/actions/workflows/checks.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**[Docs](https://docs.enferno.io)** · **[Tutorials](https://github.com/level09/enferno/wiki)** · **[Changelog](CHANGELOG.md)** · To hear about new versions, choose Watch, then Custom, then Releases.
+**[Website](https://enferno.io)** · **[Docs](https://docs.enferno.io)** · **[Tutorials](https://github.com/level09/enferno/wiki)** · **[Changelog](CHANGELOG.md)** · To hear about new versions, choose Watch, then Custom, then Releases.
 
 A Flask framework built for coding agents. You describe the app; your agent builds it on a stack it already understands, and a test suite tells it when it got something wrong.
 
