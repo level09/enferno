@@ -9,6 +9,9 @@
 - The vendored axios is 1.23.0, which includes the fix for GHSA-26pv-57r2-4g6r.
 - Pillow is removed. Enferno never used it, and GHSA-rr9w-vmjp-9cg9 has no fixed release.
 
+### Changed
+- The flame logo is redrawn from exact circles and keeps its shape. The app logo, favicon and docs use the new files.
+
 ### Fixed
 - An admin can delete a user who has signed in. Before, the request failed with a server error because the user's session records still pointed at them.
 - `flask create` hides the password while you type it.
